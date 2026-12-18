@@ -61,3 +61,44 @@ export async function claimItem(productId: string, rawName: unknown): Promise<Cl
   if (claimer && namesMatch(claimer, name)) return { ok: true, state: "mine" };
   return { ok: false, status: 409, error: "taken" };
 }
+
+export type AdminItem = {
+  id: string;
+  name: string;
+  price: string;
+  claimerName: string | null;
+  claimedAt: string | null;
+};
+
+function claimedAtIso(value: unknown): string | null {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString();
+  if (typeof value === "string" && value.trim()) {
+    const date = new Date(value);
+    if (!Number.isNaN(date.getTime())) return date.toISOString();
+  }
+  return null;
+}
+
+export async function listItemsForAdmin(): Promise<AdminItem[]> {
+  const rows = await sql<{ product_id: string; claimer_name: string; claimed_at: unknown }>(
+    "select product_id, claimer_name, claimed_at from claims",
+  );
+  const byId = new Map(rows.map((row) => [row.product_id, row]));
+  return products.map((product) => {
+    const claim = byId.get(product.id);
+    return {
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      claimerName: claim?.claimer_name ?? null,
+      claimedAt: claim ? claimedAtIso(claim.claimed_at) : null,
+    };
+  });
+}
+
+export async function releaseClaim(productId: string): Promise<boolean> {
+  const product = products.find((item) => item.id === productId);
+  if (!product) return false;
+  await sql("delete from claims where product_id = $1", [product.id]);
+  return true;
+}

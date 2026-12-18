@@ -11,6 +11,12 @@ create table if not exists claims (
   constraint claims_name_length check (char_length(claimer_name) between 1 and 40)
 )`;
 
+const ADMIN_SETTINGS_TABLE = `
+create table if not exists admin_settings (
+  id text primary key,
+  session_key text not null
+)`;
+
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 // The platform sets CURSOR_APP_ID wherever the app is published, and nowhere else.
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
@@ -60,6 +66,7 @@ async function ensurePostgres(pool: pg.Pool): Promise<void> {
 
 async function applySchema(pool: pg.Pool): Promise<void> {
   await pool.query(CLAIMS_TABLE);
+  await pool.query(ADMIN_SETTINGS_TABLE);
   const files = (await readdir("migrations").catch(() => [] as string[]))
     .filter((file) => file.endsWith(".sql"))
     .sort();
@@ -78,6 +85,7 @@ async function startLocal(): Promise<PGlite> {
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
     await db.exec(CLAIMS_TABLE);
+    await db.exec(ADMIN_SETTINGS_TABLE);
     const done = new Set(
       (await db.query<{ name: string }>("select name from schema_migrations")).rows.map(
         (row) => row.name,

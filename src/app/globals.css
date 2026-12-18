@@ -389,3 +389,34 @@ dialog.modal::backdrop { background: rgba(61, 24, 48, 0.46); }
 }
 
 ::selection { background: #f6c2d6; color: var(--ink); }
+
+.admin-list {
+  list-style: none;
+  margin: 1.15rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.badge .when {
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.badge .when::before { content: " · "; }
+
+.release {
+  width: auto;
+  min-height: 42px;
+  padding: 0.45rem 1rem;
+  align-self: flex-start;
+}
+
+.badge.free {
+  background: #f8e4ee;
+  color: var(--rose-deep);
+}
+
+@media (min-width: 800px) {
+  .admin-list { grid-template-columns: 1fr 1fr; }
+}
