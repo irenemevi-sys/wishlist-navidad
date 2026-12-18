@@ -18,21 +18,19 @@ const sans = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Wishlist de Navidad de Irene",
-  description:
-    "Elige un regalo de la wishlist de Navidad de Irene. Cada regalo lo puede elegir una sola persona.",
-  applicationName: "Wishlist de Navidad de Irene",
+  title: "My Wishlist!",
+  description: "Choose the gift you prefer. Only one person can choose each item.",
+  applicationName: "My Wishlist!",
   openGraph: {
-    title: "Wishlist de Navidad de Irene",
-    description:
-      "Elige un regalo de la wishlist de Navidad de Irene. Cada regalo lo puede elegir una sola persona.",
+    title: "My Wishlist!",
+    description: "Choose the gift you prefer. Only one person can choose each item.",
     locale: "es_ES",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1e4636",
+  themeColor: "#b4235c",
   width: "device-width",
   initialScale: 1,
 };

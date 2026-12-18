@@ -1,6 +1,6 @@
-# Wishlist de Navidad de Irene
+# My Wishlist!
 
-Lista compartida para elegir un regalo. Cada regalo lo puede elegir una sola persona.
+Choose the gift you prefer. Only one person can choose each item.
 
 ```bash
 npm install

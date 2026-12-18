@@ -47,11 +47,11 @@ function PriceTag({ price }: { price: string }) {
 function CheckIcon() {
   return (
     <svg className="badge-icon" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="9" fill="#f4e2b2" />
+      <circle cx="10" cy="10" r="9" fill="#f8c4d8" />
       <path
         d="M5.6 10.3 8.5 13.1 14.4 7"
         fill="none"
-        stroke="#1e4636"
+        stroke="#8f2454"
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -63,8 +63,8 @@ function CheckIcon() {
 function LockIcon() {
   return (
     <svg className="badge-icon" viewBox="0 0 20 20" aria-hidden="true">
-      <rect x="4.2" y="8.5" width="11.6" height="8" rx="1.6" fill="#8a7b6e" />
-      <path d="M7 8.6V6.8a3 3 0 0 1 6 0v1.8" fill="none" stroke="#8a7b6e" strokeWidth="1.6" />
+      <rect x="4.2" y="8.5" width="11.6" height="8" rx="1.6" fill="#a15a78" />
+      <path d="M7 8.6V6.8a3 3 0 0 1 6 0v1.8" fill="none" stroke="#a15a78" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -209,10 +209,8 @@ export function WishlistApp() {
           <p className="mark" aria-hidden="true">
             ✦
           </p>
-          <h1>
-            Wishlist de Navidad <span>de Irene</span>
-          </h1>
-          <p className="lede">Elige un regalo. Cada uno lo puede elegir una sola persona.</p>
+          <h1>My Wishlist!</h1>
+          <p className="lede">Choose the gift you prefer. Only one person can choose each item.</p>
           <form onSubmit={submitName}>
             <div className="field">
               <label htmlFor="nombre">¿Cómo te llamas?</label>
@@ -262,9 +260,8 @@ export function WishlistApp() {
       </a>
       <header className="top">
         <p className="eyebrow">Navidad</p>
-        <h1>
-          Wishlist de Navidad <span>de Irene</span>
-        </h1>
+        <h1>My Wishlist!</h1>
+        <p className="lede">Choose the gift you prefer. Only one person can choose each item.</p>
         <p className="hello">
           <span>
             Hola, <strong>{mineName}</strong>
