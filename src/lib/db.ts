@@ -1,7 +1,15 @@
 import "server-only";
 import { readdir, readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
+
+const CLAIMS_TABLE = `
+create table if not exists claims (
+  product_id text primary key,
+  claimer_name text not null,
+  claimed_at timestamptz not null default now(),
+  constraint claims_name_length check (char_length(claimer_name) between 1 and 40)
+)`;
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 // The platform sets CURSOR_APP_ID wherever the app is published, and nowhere else.
@@ -41,16 +49,17 @@ export async function sql<T = Record<string, unknown>>(
 }
 
 async function ensurePostgres(pool: pg.Pool): Promise<void> {
-  // Migrations are idempotent (create table if not exists), so a new server
-  // can apply them even if the build step did not. Do not log the connection.
-  cache.dbReady ??= applySqlFiles(pool).catch((error: unknown) => {
+  // The table statement is idempotent, so a new server can apply it even when
+  // the build step did not. Do not log the connection.
+  cache.dbReady ??= applySchema(pool).catch((error: unknown) => {
     cache.dbReady = undefined;
     throw error;
   });
   await cache.dbReady;
 }
 
-async function applySqlFiles(pool: pg.Pool): Promise<void> {
+async function applySchema(pool: pg.Pool): Promise<void> {
+  await pool.query(CLAIMS_TABLE);
   const files = (await readdir("migrations").catch(() => [] as string[]))
     .filter((file) => file.endsWith(".sql"))
     .sort();
@@ -60,11 +69,15 @@ async function applySqlFiles(pool: pg.Pool): Promise<void> {
 }
 
 async function startLocal(): Promise<PGlite> {
+  // Loaded only for local development. The published app uses Postgres and
+  // must not open this module while it is starting.
+  const { PGlite } = await import("@electric-sql/pglite");
   // Two processes writing one PGlite folder corrupt it, and production builds run
   // several workers, so production builds and servers get a fresh in-memory database.
   const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
+    await db.exec(CLAIMS_TABLE);
     const done = new Set(
       (await db.query<{ name: string }>("select name from schema_migrations")).rows.map(
         (row) => row.name,
